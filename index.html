@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baba Sofra - Commande en ligne</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 5px;
+            text-align: center;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+
+        h2 {
+            color: #1a1a1a;
+            margin: 30px 0 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid transparent;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            background-size: 100% 3px;
+            background-repeat: no-repeat;
+            background-position: bottom;
+            font-weight: 700;
+            font-size: 28px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 16px;
+        }
+
+        .nav button {
+            padding: 12px 24px;
+            background: white;
+            color: #1a1a1a;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .nav button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.2);
+        }
+
+        .nav button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .profile-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .profile-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .profile-info h3 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .points-badge {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 20px;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        #qrcode {
+            margin: 20px auto;
+            text-align: center;
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            display: inline-block;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+            margin-top: 20px;
+        }
+
+        .menu-item {
+            background: white;
+            border: 2px solid #f0f0f0;
+            border-radius: 20px;
+            padding: 24px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .menu-item:hover::before {
+            transform: scaleX(1);
+        }
+
+        .menu-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
+            border-color: #667eea;
+        }
+
+        .menu-item h3 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .menu-item p {
+            color: #666;
+            margin: 8px 0;
+            font-size: 15px;
+        }
+
+        .menu-item button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .menu-item button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .cart-item {
+            background: white;
+            border: 2px solid #f0f0f0;
+            padding: 20px;
+            margin: 12px 0;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .cart-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+        }
+
+        .cart-item button {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .cart-item button:hover {
+            background: #ff3838;
+            transform: scale(1.05);
+        }
+
+        .cart-total {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 16px;
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 32px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 700;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .order-qr {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 20px;
+            margin-top: 20px;
+            border: 2px solid #667eea;
+        }
+
+        .admin-login {
+            max-width: 400px;
+            margin: 50px auto;
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .admin-login input {
+            width: 100%;
+            padding: 16px;
+            font-size: 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .admin-login input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .order-card {
+            background: white;
+            border: 2px solid #f0f0f0;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .order-card:hover {
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+            transform: translateX(4px);
+        }
+
+        .order-items {
+            margin: 15px 0;
+            padding-left: 20px;
+            color: #666;
+        }
+
+        #reader {
+            max-width: 500px;
+            margin: 20px auto;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .scanned-order {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            padding: 30px;
+            margin: 20px 0;
+            border-radius: 20px;
+            border: 2px solid #2196f3;
+            box-shadow: 0 8px 20px rgba(33, 150, 243, 0.2);
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 16px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: 600;
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.3);
+        }
+
+        .reward-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 24px;
+            text-align: center;
+            margin: 20px 0;
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .reward-card::before {
+            content: '✨';
+            position: absolute;
+            font-size: 100px;
+            opacity: 0.1;
+            top: -20px;
+            right: -20px;
+        }
+
+        .reward-card h3 {
+            font-size: 32px;
+            margin-bottom: 20px;
+            font-weight: 800;
+        }
+
+        .reward-card p {
+            font-size: 18px;
+            margin: 15px 0;
+            opacity: 0.95;
+        }
+
+        .reward-card button {
+            background: white;
+            color: #667eea;
+            padding: 16px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .reward-card button:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .reward-card button:disabled {
+            background: rgba(255, 255, 255, 0.3);
+            color: rgba(255, 255, 255, 0.7);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            color: white;
+            padding: 16px 28px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+            z-index: 1000;
+            animation: slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+
+        .toast.preparing {
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            box-shadow: 0 8px 25px rgba(33, 150, 243, 0.4);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🥙 Baba Sofra</h1>
+        <div class="subtitle">par Despa et Yasser Ghourdou</div>
+
+        <div class="nav">
+            <button onclick="showSection('profile')" class="active">Mon Profil</button>
+            <button onclick="showSection('menu')">Menu</button>
+            <button onclick="showSection('clickcollect')">Click & Collect</button>
+            <button onclick="showSection('prepare')">Préparer ma commande</button>
+            <button onclick="showSection('rewards')">Récompenses</button>
+            <button onclick="showSection('admin')">Admin</button>
+        </div>
+
+        <!-- PROFIL -->
+        <div id="profile" class="section active">
+            <h2>Mon Profil</h2>
+            <div class="profile-card">
+                <div class="profile-info">
+                    <div>
+                        <h3>ID Client: <span id="userId">12345</span></h3>
+                    </div>
+                    <div class="points-badge">
+                        <span id="userPoints">0</span> Points
+                    </div>
+                </div>
+                <div id="qrcode"></div>
+            </div>
+        </div>
+
+        <!-- MENU -->
+        <div id="menu" class="section">
+            <h2>Notre Menu</h2>
+            <div class="menu-grid" id="menuGrid"></div>
+        </div>
+
+        <!-- CLICK & COLLECT -->
+        <div id="clickcollect" class="section">
+            <h2>Click & Collect</h2>
+            <div id="ccCart"></div>
+            <div id="ccTotal" class="cart-total" style="display:none;">
+                Total: <span id="ccTotalPrice">0</span>€ | Points: <span id="ccTotalPoints">0</span>
+            </div>
+            <button class="btn-primary" onclick="validateClickCollect()" id="ccValidateBtn" style="display:none;">Valider et Payer</button>
+            <div id="ccSuccess" style="display:none;"></div>
+        </div>
+
+        <!-- PREPARER COMMANDE -->
+        <div id="prepare" class="section">
+            <h2>Préparer ma commande</h2>
+            <div id="prepareCart"></div>
+            <div id="prepareTotal" class="cart-total" style="display:none;">
+                Total: <span id="prepareTotalPrice">0</span>€ | Points: <span id="prepareTotalPoints">0</span>
+            </div>
+            <button class="btn-primary" onclick="generateOrderQR()" id="prepareValidateBtn" style="display:none;">Générer QR Code</button>
+            <div id="orderQRSection" style="display:none;" class="order-qr">
+                <h3>Scannez ce QR à la caisse</h3>
+                <div id="orderQRCode"></div>
+            </div>
+        </div>
+
+        <!-- RECOMPENSES -->
+        <div id="rewards" class="section">
+            <h2>Mes Récompenses</h2>
+            <div class="reward-card">
+                <h3>🥤 Boisson Offerte</h3>
+                <p>Échangez vos points contre une boisson gratuite !</p>
+                <p style="font-size: 22px; font-weight: bold;">Coût: 50 Points</p>
+                <p>Vos points: <span id="rewardsPoints">0</span></p>
+                <button onclick="redeemReward()" id="redeemBtn">Échanger</button>
+            </div>
+            <div id="rewardSuccess" style="display:none;"></div>
+        </div>
+
+        <!-- ADMIN -->
+        <div id="admin" class="section">
+            <div id="adminLogin" class="admin-login">
+                <h2>Accès Admin</h2>
+                <input type="password" id="adminCode" placeholder="Code admin">
+                <button class="btn-primary" onclick="loginAdmin()">Se connecter</button>
+            </div>
+
+            <div id="adminPanel" style="display:none;">
+                <h2>Panneau Admin</h2>
+                
+                <h3>Commandes Click & Collect en cours</h3>
+                <div id="adminOrders"></div>
+
+                <h3 style="margin-top: 30px;">Scanner commande client</h3>
+                <button class="btn-primary" onclick="startScanner()">Démarrer le scanner</button>
+                <div id="reader"></div>
+                <div id="scannedOrderSection"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Données des produits
+        const menuItems = [
+            { id: 1, name: "Kebab", price: 6.50, points: 10 },
+            { id: 2, name: "Burger", price: 7.00, points: 12 },
+            { id: 3, name: "Tacos", price: 8.00, points: 15 },
+            { id: 4, name: "Pizza", price: 9.00, points: 18 },
+            { id: 5, name: "Frites", price: 3.00, points: 5 },
+            { id: 6, name: "Boisson", price: 2.00, points: 3 }
+        ];
+
+        let userPoints = 0;
+        let ccCart = [];
+        let prepareCart = [];
+        let html5QrCode = null;
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            generateUserQR();
+            displayMenu();
+            loadUserPoints();
+        });
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+
+            if (sectionId === 'clickcollect') {
+                updateCCCart();
+            } else if (sectionId === 'prepare') {
+                updatePrepareCart();
+            } else if (sectionId === 'admin') {
+                // Réinitialiser l'admin à chaque accès
+                document.getElementById('adminLogin').style.display = 'block';
+                document.getElementById('adminPanel').style.display = 'none';
+                document.getElementById('adminCode').value = '';
+            } else if (sectionId === 'rewards') {
+                updateRewardsSection();
+            }
+        }
+
+        function generateUserQR() {
+            const userId = document.getElementById('userId').textContent;
+            new QRCode(document.getElementById("qrcode"), {
+                text: userId,
+                width: 200,
+                height: 200
+            });
+        }
+
+        function loadUserPoints() {
+            const points = localStorage.getItem('userPoints');
+            if (points) {
+                userPoints = parseInt(points);
+                document.getElementById('userPoints').textContent = userPoints;
+            }
+        }
+
+        function saveUserPoints() {
+            localStorage.setItem('userPoints', userPoints);
+            document.getElementById('userPoints').textContent = userPoints;
+        }
+
+        function displayMenu() {
+            const grid = document.getElementById('menuGrid');
+            grid.innerHTML = menuItems.map(item => `
+                <div class="menu-item">
+                    <h3>${item.name}</h3>
+                    <p>Prix: ${item.price.toFixed(2)}€</p>
+                    <p>Points: ${item.points}</p>
+                    <button onclick="addToCC(${item.id})">Ajouter au Click & Collect</button>
+                    <button onclick="addToPrepare(${item.id})">Ajouter à ma commande</button>
+                </div>
+            `).join('');
+        }
+
+        function addToCC(itemId) {
+            const item = menuItems.find(i => i.id === itemId);
+            ccCart.push({...item});
+            showToast(`${item.name} ajouté - Commande en cours`, 'preparing');
+        }
+
+        function addToPrepare(itemId) {
+            const item = menuItems.find(i => i.id === itemId);
+            prepareCart.push({...item});
+            showToast(`${item.name} ajouté au panier`);
+        }
+
+        function showToast(message, type = '') {
+            const toast = document.createElement('div');
+            toast.className = 'toast' + (type ? ' ' + type : '');
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease-in';
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, 2000);
+        }
+
+        function updateCCCart() {
+            const cartDiv = document.getElementById('ccCart');
+            if (ccCart.length === 0) {
+                cartDiv.innerHTML = '<p>Votre panier est vide</p>';
+                document.getElementById('ccTotal').style.display = 'none';
+                document.getElementById('ccValidateBtn').style.display = 'none';
+                return;
+            }
+
+            let total = 0;
+            let totalPoints = 0;
+
+            cartDiv.innerHTML = ccCart.map((item, index) => {
+                total += item.price;
+                totalPoints += item.points;
+                return `
+                    <div class="cart-item">
+                        <span>${item.name} - ${item.price.toFixed(2)}€ (${item.points} pts)</span>
+                        <button onclick="removeFromCC(${index})">Retirer</button>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('ccTotalPrice').textContent = total.toFixed(2);
+            document.getElementById('ccTotalPoints').textContent = totalPoints;
+            document.getElementById('ccTotal').style.display = 'block';
+            document.getElementById('ccValidateBtn').style.display = 'block';
+        }
+
+        function removeFromCC(index) {
+            ccCart.splice(index, 1);
+            updateCCCart();
+        }
+
+        function validateClickCollect() {
+            if (ccCart.length === 0) return;
+
+            const totalPoints = ccCart.reduce((sum, item) => sum + item.points, 0);
+            userPoints += totalPoints;
+            saveUserPoints();
+
+            // Sauvegarder la commande pour l'admin
+            const orders = JSON.parse(localStorage.getItem('ccOrders') || '[]');
+            orders.push({
+                id: Date.now(),
+                items: [...ccCart],
+                total: ccCart.reduce((sum, item) => sum + item.price, 0),
+                points: totalPoints,
+                time: new Date().toLocaleString()
+            });
+            localStorage.setItem('ccOrders', JSON.stringify(orders));
+
+            document.getElementById('ccSuccess').innerHTML = `
+                <div class="success-message">
+                    ✅ Commande validée ! +${totalPoints} points ajoutés à votre compte.
+                    Votre commande sera prête sous 15 minutes.
+                </div>
+            `;
+            document.getElementById('ccSuccess').style.display = 'block';
+
+            ccCart = [];
+            updateCCCart();
+
+            setTimeout(() => {
+                document.getElementById('ccSuccess').style.display = 'none';
+            }, 5000);
+        }
+
+        function updatePrepareCart() {
+            const cartDiv = document.getElementById('prepareCart');
+            if (prepareCart.length === 0) {
+                cartDiv.innerHTML = '<p>Votre panier est vide</p>';
+                document.getElementById('prepareTotal').style.display = 'none';
+                document.getElementById('prepareValidateBtn').style.display = 'none';
+                return;
+            }
+
+            let total = 0;
+            let totalPoints = 0;
+
+            cartDiv.innerHTML = prepareCart.map((item, index) => {
+                total += item.price;
+                totalPoints += item.points;
+                return `
+                    <div class="cart-item">
+                        <span>${item.name} - ${item.price.toFixed(2)}€ (${item.points} pts)</span>
+                        <button onclick="removeFromPrepare(${index})">Retirer</button>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('prepareTotalPrice').textContent = total.toFixed(2);
+            document.getElementById('prepareTotalPoints').textContent = totalPoints;
+            document.getElementById('prepareTotal').style.display = 'block';
+            document.getElementById('prepareValidateBtn').style.display = 'block';
+        }
+
+        function removeFromPrepare(index) {
+            prepareCart.splice(index, 1);
+            updatePrepareCart();
+        }
+
+        function generateOrderQR() {
+            if (prepareCart.length === 0) return;
+
+            const orderData = {
+                orderId: Date.now(),
+                items: prepareCart,
+                total: prepareCart.reduce((sum, item) => sum + item.price, 0),
+                points: prepareCart.reduce((sum, item) => sum + item.points, 0),
+                userId: document.getElementById('userId').textContent
+            };
+
+            // Sauvegarder pour le scan
+            localStorage.setItem('pendingOrder_' + orderData.orderId, JSON.stringify(orderData));
+
+            document.getElementById('orderQRCode').innerHTML = '';
+            new QRCode(document.getElementById("orderQRCode"), {
+                text: JSON.stringify(orderData),
+                width: 250,
+                height: 250
+            });
+
+            document.getElementById('orderQRSection').style.display = 'block';
+        }
+
+        function loginAdmin() {
+            const code = document.getElementById('adminCode').value;
+            if (code === '123') {
+                document.getElementById('adminLogin').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                loadAdminOrders();
+            } else {
+                alert('Code incorrect');
+            }
+        }
+
+        function loadAdminOrders() {
+            const orders = JSON.parse(localStorage.getItem('ccOrders') || '[]');
+            const ordersDiv = document.getElementById('adminOrders');
+
+            if (orders.length === 0) {
+                ordersDiv.innerHTML = '<p>Aucune commande en cours</p>';
+                return;
+            }
+
+            ordersDiv.innerHTML = orders.map((order, index) => `
+                <div class="order-card">
+                    <strong>Commande #${order.id}</strong><br>
+                    ${order.time}<br>
+                    <div class="order-items">
+                        ${order.items.map(item => `${item.name}`).join(', ')}
+                    </div>
+                    Total: ${order.total.toFixed(2)}€ | Points accordés: ${order.points}<br>
+                    <button class="btn-primary" style="margin-top:10px;" onclick="markOrderComplete(${index})">Marquer comme terminée</button>
+                </div>
+            `).join('');
+        }
+
+        function markOrderComplete(index) {
+            const orders = JSON.parse(localStorage.getItem('ccOrders') || '[]');
+            orders.splice(index, 1);
+            localStorage.setItem('ccOrders', JSON.stringify(orders));
+            loadAdminOrders();
+            alert('Commande marquée comme terminée');
+        }
+
+        function startScanner() {
+            const readerDiv = document.getElementById('reader');
+            readerDiv.style.display = 'block';
+
+            if (html5QrCode) {
+                html5QrCode.stop();
+            }
+
+            html5QrCode = new Html5Qrcode("reader");
+
+            html5QrCode.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: 250 },
+                onScanSuccess
+            ).catch(err => {
+                alert("Erreur caméra: " + err);
+            });
+        }
+
+        function onScanSuccess(decodedText) {
+            try {
+                const orderData = JSON.parse(decodedText);
+                displayScannedOrder(orderData);
+                html5QrCode.stop();
+                document.getElementById('reader').style.display = 'none';
+            } catch (e) {
+                alert("QR code invalide");
+            }
+        }
+
+        function displayScannedOrder(orderData) {
+            const section = document.getElementById('scannedOrderSection');
+            section.innerHTML = `
+                <div class="scanned-order">
+                    <h3>Commande scannée</h3>
+                    <p><strong>Client ID:</strong> ${orderData.userId}</p>
+                    <p><strong>Commande #${orderData.orderId}</strong></p>
+                    <div class="order-items">
+                        ${orderData.items.map(item => `<p>${item.name} - ${item.price.toFixed(2)}€</p>`).join('')}
+                    </div>
+                    <p><strong>Total:</strong> ${orderData.total.toFixed(2)}€</p>
+                    <p><strong>Points à créditer:</strong> ${orderData.points}</p>
+                    <button class="btn-primary" onclick="validateScannedOrder(${orderData.points}, '${orderData.orderId}')">
+                        Valider la commande
+                    </button>
+                </div>
+            `;
+        }
+
+        function validateScannedOrder(points, orderId) {
+            // Créditer les points (dans un vrai système, ça serait côté serveur)
+            userPoints += points;
+            saveUserPoints();
+
+            // Supprimer la commande en attente
+            localStorage.removeItem('pendingOrder_' + orderId);
+
+            alert(`Commande validée ! ${points} points crédités au client.`);
+            document.getElementById('scannedOrderSection').innerHTML = `
+                <div class="success-message">
+                    ✅ Commande validée et payée ! ${points} points crédités.
+                </div>
+            `;
+        }
+
+        function updateRewardsSection() {
+            document.getElementById('rewardsPoints').textContent = userPoints;
+            const redeemBtn = document.getElementById('redeemBtn');
+            
+            if (userPoints >= 50) {
+                redeemBtn.disabled = false;
+                redeemBtn.textContent = 'Échanger';
+            } else {
+                redeemBtn.disabled = true;
+                redeemBtn.textContent = `Plus que ${50 - userPoints} points`;
+            }
+        }
+
+        function redeemReward() {
+            if (userPoints < 50) {
+                alert('Vous n\'avez pas assez de points');
+                return;
+            }
+
+            userPoints -= 50;
+            saveUserPoints();
+            
+            document.getElementById('rewardSuccess').innerHTML = `
+                <div class="success-message">
+                    🎉 Félicitations ! Vous avez obtenu une boisson offerte !<br>
+                    Présentez votre profil à la caisse pour récupérer votre récompense.
+                </div>
+            `;
+            document.getElementById('rewardSuccess').style.display = 'block';
+
+            updateRewardsSection();
+
+            setTimeout(() => {
+                document.getElementById('rewardSuccess').style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
